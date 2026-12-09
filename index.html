@@ -4,81 +4,66 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ROOT@De4tH_BOX</title>
+<script src="https://cdn.jsdelivr.net/npm/webtorrent@latest/webtorrent.min.js"></script>
 <style>
 body{background:#0b0b0c;color:#e5e5e5;font-family:Consolas,monospace;margin:0;padding:18px;font-size:17px}
 .gold{color:#d4af37;font-weight:bold}
 .green{color:#4ade80}
+.err{color:#f87171}
 .muted{color:#9ca3af;font-size:14px}
 .row{display:flex;align-items:center;gap:8px;margin-top:12px}
 input{background:transparent;border:none;border-bottom:1px solid #d4af37;color:#4ade80;font-family:inherit;font-size:17px;outline:none;flex:1;padding:4px}
 button{background:#d4af37;color:#0b0b0c;border:none;padding:6px 14px;font-family:inherit;font-weight:bold;cursor:pointer;border-radius:3px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:12px 0}
-.card{border:1px solid #333;padding:8px;cursor:pointer;background:#141416}
-.card:hover{border-color:#d4af37}
-.card img{width:100%;aspect-ratio:16/9;object-fit:cover}
-.ctitle{font-size:13px;color:#fff;margin-top:6px}
-iframe{width:100%;height:74vh;border:1px solid #d4af37;background:#000;margin-top:12px}
+video,iframe{width:100%;height:74vh;border:1px solid #d4af37;background:#000;margin-top:12px}
 </style>
 </head>
 <body>
-<div class="gold">ROOT@De4tH_BOX [STABLE v4] <span class="green">Commands: play <yt-url/id> | save <name> <yt-url/id> | list | yt <search> | clear</span></div>
-<div class="muted">Tip: Link copy karke "play <link>" likho — seedha ad-free inline player chalega. "save" se library mein store hoga.</div>
+<div class="gold">ROOT@De4tH_BOX [TORRENT + YT STREAMER] <span class="green">Paste magnet:?xt=... OR play <yt-url/id> OR clear</span></div>
+<div class="muted">Note: Browser WebTorrent sirf WebRTC-enabled torrents (.mp4/.webm) stream karta hai.</div>
 <div id="out"></div>
-<div class="row"><span class="gold">ROOT@De4tH_BOX:~#</span><input id="cmd" autofocus autocomplete="off" placeholder="play https://youtu.be/... ya yt raaz full movie"><button id="run">RUN</button></div>
+<div class="row"><span class="gold">ROOT@De4tH_BOX:~#</span><input id="cmd" autofocus autocomplete="off" placeholder="magnet:?xt=urn:btih:..."><button id="run">RUN</button></div>
 <script>
 const out=document.getElementById("out"),inp=document.getElementById("cmd");
-const KEY="de4th_box_lib";
-function log(h){const d=document.createElement("div");d.innerHTML=h;out.appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
-function extractId(s){
-  const m=s.trim().match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([a-zA-Z0-9_-]{11})(?:[&?#]|$)/);
-  return m?m[1]:null;
-}
-function playId(id,title){
-  log('<span class="green">[+] Streaming: '+(title||id)+'</span><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>');
-}
-function getLib(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}}
-function setLib(arr){localStorage.setItem(KEY,JSON.stringify(arr));}
-function showLib(){
-  const lib=getLib();
-  if(!lib.length){log('<span class="muted">[*] Library empty. Save karne ke liye likho: save Raaz https://youtu.be/VIDEO_ID</span>');return;}
-  const g=document.createElement("div");g.className="grid";
-  lib.forEach(item=>{
-    const c=document.createElement("div");c.className="card";
-    c.innerHTML='<img src="https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg"><div class="ctitle">'+item.name+'</div>';
-    c.onclick=()=>playId(item.id,item.name);
-    g.appendChild(c);
+const client=new WebTorrent();
+const trackers=[
+  "wss://tracker.openwebtorrent.com",
+  "wss://tracker.btorrent.xyz",
+  "wss://tracker.fastcast.nz",
+  "wss://tracker.webtorrent.dev"
+];
+function log(h){const d=document.createElement("div");d.innerHTML=h;out.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d;}
+function streamMagnet(magnet){
+  const status=log('<span class="green">[*] Connecting WebRTC swarm & fetching metadata...</span>');
+  client.add(magnet,{announce:trackers},torrent=>{
+    const file=torrent.files.find(f=>/\.(mp4|webm|mkv|avi)$/i.test(f.name))||torrent.files[0];
+    if(!file){status.innerHTML='<span class="err">[!] No playable video file found in torrent.</span>';return;}
+    status.innerHTML='<span class="green">[+] Streaming: '+file.name+' | Peers: 0 | 0 KB/s</span>';
+    const box=document.createElement("div");
+    out.appendChild(box);
+    file.appendTo(box,{autoplay:true,controls:true},err=>{
+      if(err)status.innerHTML='<span class="err">[!] Codec/Browser error: '+err.message+'</span>';
+    });
+    const iv=setInterval(()=>{
+      if(!torrent.numPeers&&torrent.progress===1){clearInterval(iv);return;}
+      const pct=(torrent.progress*100).toFixed(1);
+      const spd=(torrent.downloadSpeed/1024).toFixed(0);
+      status.innerHTML='<span class="green">[+] '+file.name+' | '+pct+'% | Peers: '+torrent.numPeers+' | '+spd+' KB/s</span>';
+    },1500);
   });
-  out.appendChild(g);window.scrollTo(0,document.body.scrollHeight);
 }
 function exec(raw){
   const q=raw.trim();if(!q)return;
   log('<span class="gold">ROOT@De4tH_BOX:~#</span> '+q);
   if(q==="clear"){out.innerHTML="";return;}
-  if(q==="list"){showLib();return;}
-  if(q.startsWith("save ")){
-    const parts=q.slice(5).trim().split(/\s+/);
-    const id=extractId(parts[parts.length-1]||"");
-    const name=parts.slice(0,-1).join(" ")||id;
-    if(!id){log('<span class="muted">[!] Format: save <Movie Name> <YouTube-URL-or-ID></span>');return;}
-    const lib=getLib().filter(x=>x.id!==id);
-    lib.unshift({name,id});
-    setLib(lib);
-    log('<span class="green">[+] Saved to library: '+name+' ['+id+']</span>');
-    return;
-  }
+  if(q.startsWith("magnet:")){streamMagnet(q);return;}
   if(q.startsWith("play ")){
-    const id=extractId(q.slice(5));
-    if(id){playId(id,id);return;}
-    log('<span class="muted">[!] Valid YouTube link ya 11-char ID daalo. Example: play dQw4w9WgXcQ</span>');
-    return;
+    const m=q.slice(5).trim().match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([a-zA-Z0-9_-]{11})(?:[&?#]|$)/);
+    if(m){log('<span class="green">[+] Streaming: '+m[1]+'</span><iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>');return;}
   }
-  const term=q.replace(/^(yt|movie|anime)\s+/i,"");
-  log('<span class="green">[*] Opening YouTube search for: '+term+' (Link copy karke yahan "play <link>" chalao)</span>');
-  window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(term),"_blank");
+  log('<span class="err">[!] Paste a magnet:? link OR type: play <youtube-url/id></span>');
 }
 inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=inp.value;inp.value="";exec(v);}});
 document.getElementById("run").onclick=()=>{const v=inp.value;inp.value="";exec(v);};
-showLib();
 </script>
 </body>
 </html>

@@ -22,7 +22,7 @@ iframe{width:100%;height:74vh;border:1px solid #d4af37;background:#000;margin-to
 </style>
 </head>
 <body>
-<div class="gold">ROOT@De4tH_BOX [UNIVERSAL STREAMER] <span class="green">Type: movie <name> OR anime <name> OR play <yt-url/id> OR clear</span></div>
+<div class="gold">ROOT@De4tH_BOX [UNIVERSAL STREAMER] <span class="green">Type: movie &lt;name&gt; OR anime &lt;name&gt; OR play &lt;yt-url/id&gt; OR clear</span></div>
 <div id="out"></div>
 <div class="row"><span class="gold">ROOT@De4tH_BOX:~#</span><input id="cmd" autofocus autocomplete="off"><button id="run">RUN</button></div>
 <script>
@@ -62,7 +62,7 @@ async function exec(raw){
   else if(q.startsWith("anime "))term=q.slice(6)+" episode 1";
   log("[*] Searching nodes for: "+term+" ...");
   const res=await search(term);
-  if(!res){log('<span class="err">[!] Search API busy. Direct ID se chalane ke liye likho: play <11-char-video-id></span>');return;}
+  if(!res){log('<span class="err">[!] Search API busy. Direct ID se chalane ke liye likho: play &lt;11-char-video-id&gt;</span>');return;}
   playId(res[0].id,res[0].title);
   const g=document.createElement("div");g.className="grid";
   res.slice(0,6).forEach(v=>{

@@ -8,11 +8,11 @@
 body{background:#0b0b0c;color:#e5e5e5;font-family:Consolas,monospace;margin:0;padding:18px;font-size:17px}
 .gold{color:#d4af37;font-weight:bold}
 .green{color:#4ade80}
-.err{color:#f87171}
-.row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.muted{color:#9ca3af;font-size:14px}
+.row{display:flex;align-items:center;gap:8px;margin-top:12px}
 input{background:transparent;border:none;border-bottom:1px solid #d4af37;color:#4ade80;font-family:inherit;font-size:17px;outline:none;flex:1;padding:4px}
 button{background:#d4af37;color:#0b0b0c;border:none;padding:6px 14px;font-family:inherit;font-weight:bold;cursor:pointer;border-radius:3px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:12px 0}
 .card{border:1px solid #333;padding:8px;cursor:pointer;background:#141416}
 .card:hover{border-color:#d4af37}
 .card img{width:100%;aspect-ratio:16/9;object-fit:cover}
@@ -21,64 +21,64 @@ iframe{width:100%;height:74vh;border:1px solid #d4af37;background:#000;margin-to
 </style>
 </head>
 <body>
-<div class="gold">ROOT@De4tH_BOX [SCRAPE ENGINE v3] <span class="green">Type: movie <name> OR anime <name> OR play <yt-url/id> OR clear</span></div>
+<div class="gold">ROOT@De4tH_BOX [STABLE v4] <span class="green">Commands: play <yt-url/id> | save <name> <yt-url/id> | list | yt <search> | clear</span></div>
+<div class="muted">Tip: Link copy karke "play <link>" likho — seedha ad-free inline player chalega. "save" se library mein store hoga.</div>
 <div id="out"></div>
-<div class="row"><span class="gold">ROOT@De4tH_BOX:~#</span><input id="cmd" autofocus autocomplete="off"><button id="run">RUN</button></div>
+<div class="row"><span class="gold">ROOT@De4tH_BOX:~#</span><input id="cmd" autofocus autocomplete="off" placeholder="play https://youtu.be/... ya yt raaz full movie"><button id="run">RUN</button></div>
 <script>
 const out=document.getElementById("out"),inp=document.getElementById("cmd");
+const KEY="de4th_box_lib";
 function log(h){const d=document.createElement("div");d.innerHTML=h;out.appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
-function playId(id,t){
-  log('<span class="green">[+] Streaming: '+(t||id)+'</span><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>');
+function extractId(s){
+  const m=s.trim().match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([a-zA-Z0-9_-]{11})(?:[&?#]|$)/);
+  return m?m[1]:null;
 }
-async function scrapeIds(term){
-  const ytSearch="https://www.youtube.com/results?search_query="+encodeURIComponent(term);
-  const bingSearch="https://www.bing.com/videos/search?q=site:youtube.com+"+encodeURIComponent(term);
-  const proxies=[
-    "https://api.allorigins.win/raw?url="+encodeURIComponent(ytSearch),
-    "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(ytSearch),
-    "https://api.allorigins.win/raw?url="+encodeURIComponent(bingSearch),
-    "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(bingSearch)
-  ];
-  for(const u of proxies){
-    try{
-      const ctrl=new AbortController();
-      const tid=setTimeout(()=>ctrl.abort(),6000);
-      const r=await fetch(u,{signal:ctrl.signal});
-      clearTimeout(tid);
-      if(!r.ok)continue;
-      const html=await r.text();
-      const ids=[...new Set([...html.matchAll(/(?:videoId"|watch\?v=|\/vi\/)([a-zA-Z0-9_-]{11})/g)].map(m=>m[1]))];
-      if(ids.length)return ids.slice(0,8);
-    }catch(e){}
-  }
-  return null;
+function playId(id,title){
+  log('<span class="green">[+] Streaming: '+(title||id)+'</span><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>');
 }
-async function exec(raw){
-  const q=raw.trim();if(!q)return;
-  log('<span class="gold">ROOT@De4tH_BOX:~#</span> '+q);
-  if(q==="clear"){out.innerHTML="";return;}
-  if(q.startsWith("play ")){
-    const m=q.slice(5).trim().match(/(?:v=|youtu\.be\/|embed\/)?([a-zA-Z0-9_-]{11})/);
-    if(m){playId(m[1],m[1]);return;}
-  }
-  let term=q;
-  if(q.startsWith("movie "))term=q.slice(6)+" full movie hindi";
-  else if(q.startsWith("anime "))term=q.slice(6)+" episode 1";
-  log("[*] Extracting stream IDs for: "+term+" ...");
-  const ids=await scrapeIds(term);
-  if(!ids){log('<span class="err">[!] Proxy blocked. Direct ID se chalane ke liye likho: play <youtube-url-or-id></span>');return;}
-  playId(ids[0],"Match #1 ("+ids[0]+")");
+function getLib(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}}
+function setLib(arr){localStorage.setItem(KEY,JSON.stringify(arr));}
+function showLib(){
+  const lib=getLib();
+  if(!lib.length){log('<span class="muted">[*] Library empty. Save karne ke liye likho: save Raaz https://youtu.be/VIDEO_ID</span>');return;}
   const g=document.createElement("div");g.className="grid";
-  ids.forEach((id,i)=>{
+  lib.forEach(item=>{
     const c=document.createElement("div");c.className="card";
-    c.innerHTML='<img src="https://i.ytimg.com/vi/'+id+'/mqdefault.jpg"><div class="ctitle">Option #'+(i+1)+' ['+id+']</div>';
-    c.onclick=()=>playId(id,"Option #"+(i+1)+" ("+id+")");
+    c.innerHTML='<img src="https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg"><div class="ctitle">'+item.name+'</div>';
+    c.onclick=()=>playId(item.id,item.name);
     g.appendChild(c);
   });
   out.appendChild(g);window.scrollTo(0,document.body.scrollHeight);
 }
+function exec(raw){
+  const q=raw.trim();if(!q)return;
+  log('<span class="gold">ROOT@De4tH_BOX:~#</span> '+q);
+  if(q==="clear"){out.innerHTML="";return;}
+  if(q==="list"){showLib();return;}
+  if(q.startsWith("save ")){
+    const parts=q.slice(5).trim().split(/\s+/);
+    const id=extractId(parts[parts.length-1]||"");
+    const name=parts.slice(0,-1).join(" ")||id;
+    if(!id){log('<span class="muted">[!] Format: save <Movie Name> <YouTube-URL-or-ID></span>');return;}
+    const lib=getLib().filter(x=>x.id!==id);
+    lib.unshift({name,id});
+    setLib(lib);
+    log('<span class="green">[+] Saved to library: '+name+' ['+id+']</span>');
+    return;
+  }
+  if(q.startsWith("play ")){
+    const id=extractId(q.slice(5));
+    if(id){playId(id,id);return;}
+    log('<span class="muted">[!] Valid YouTube link ya 11-char ID daalo. Example: play dQw4w9WgXcQ</span>');
+    return;
+  }
+  const term=q.replace(/^(yt|movie|anime)\s+/i,"");
+  log('<span class="green">[*] Opening YouTube search for: '+term+' (Link copy karke yahan "play <link>" chalao)</span>');
+  window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(term),"_blank");
+}
 inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=inp.value;inp.value="";exec(v);}});
 document.getElementById("run").onclick=()=>{const v=inp.value;inp.value="";exec(v);};
+showLib();
 </script>
 </body>
 </html>

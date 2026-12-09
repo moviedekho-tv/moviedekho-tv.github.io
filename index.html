@@ -8,7 +8,6 @@
 body{background:#0b0b0c;color:#e5e5e5;font-family:Consolas,monospace;margin:0;padding:18px;font-size:17px}
 .gold{color:#d4af37;font-weight:bold}
 .green{color:#4ade80}
-.err{color:#f87171}
 .row{display:flex;align-items:center;gap:8px;margin-top:10px}
 input{background:transparent;border:none;border-bottom:1px solid #d4af37;color:#4ade80;font-family:inherit;font-size:17px;outline:none;flex:1;padding:4px}
 button{background:#d4af37;color:#0b0b0c;border:none;padding:6px 14px;font-family:inherit;font-weight:bold;cursor:pointer;border-radius:3px}
@@ -22,32 +21,42 @@ iframe{width:100%;height:74vh;border:1px solid #d4af37;background:#000;margin-to
 </style>
 </head>
 <body>
-<div class="gold">ROOT@De4tH_BOX [UNIVERSAL STREAMER] <span class="green">Type: movie &lt;name&gt; OR anime &lt;name&gt; OR play &lt;yt-url/id&gt; OR clear</span></div>
+<div class="gold">ROOT@De4tH_BOX [DIRECT ENGINE v2] <span class="green">Type: movie <name> OR anime <name> OR play <yt-url/id> OR clear</span></div>
 <div id="out"></div>
 <div class="row"><span class="gold">ROOT@De4tH_BOX:~#</span><input id="cmd" autofocus autocomplete="off"><button id="run">RUN</button></div>
 <script>
 const out=document.getElementById("out"),inp=document.getElementById("cmd");
-const nodes=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://invidious.privacyredirect.com","https://yewtu.be","https://pipedapi.kavin.rocks","https://api.piped.yt"];
 function log(h){const d=document.createElement("div");d.innerHTML=h;out.appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
 function playId(id,t){
   log('<span class="green">[+] Streaming: '+(t||id)+'</span><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>');
 }
+function playQuery(term){
+  log('<span class="green">[+] Direct Stream Ready: '+term+' (Use player playlist icon ☰ top-right for next result)</span><iframe src="https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(term)+'&autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>');
+}
+async function fetchNode(url,isPiped){
+  const ctrl=new AbortController();
+  const tid=setTimeout(()=>ctrl.abort(),4000);
+  try{
+    const r=await fetch(url,{signal:ctrl.signal});
+    clearTimeout(tid);
+    if(!r.ok)throw new Error("bad");
+    const d=await r.json();
+    const list=isPiped
+      ?(d.items||[]).filter(x=>x.url&&x.url.includes("v=")).map(x=>({id:x.url.split("v=")[1].split("&")[0],title:x.title,author:x.uploaderName||"",thumb:x.thumbnail}))
+      :(Array.isArray(d)?d:[]).filter(x=>x.videoId).map(x=>({id:x.videoId,title:x.title,author:x.author||"",thumb:"https://i.ytimg.com/vi/"+x.videoId+"/mqdefault.jpg"}));
+    if(!list.length)throw new Error("empty");
+    return list;
+  }catch(e){clearTimeout(tid);throw e;}
+}
 async function search(term){
-  for(const u of nodes){
-    try{
-      const p=u.includes("piped");
-      const url=p?u+"/search?q="+encodeURIComponent(term)+"&filter=videos":u+"/api/v1/search?q="+encodeURIComponent(term)+"&type=video";
-      const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),4500);
-      const r=await fetch(url,{signal:ctrl.signal});
-      if(!r.ok)continue;
-      const d=await r.json();
-      const list=p
-        ?(d.items||[]).filter(x=>x.url&&x.url.includes("v=")).map(x=>({id:x.url.split("v=")[1].split("&")[0],title:x.title,author:x.uploaderName||"",thumb:x.thumbnail}))
-        :(Array.isArray(d)?d:[]).filter(x=>x.videoId).map(x=>({id:x.videoId,title:x.title,author:x.author||"",thumb:"https://i.ytimg.com/vi/"+x.videoId+"/mqdefault.jpg"}));
-      if(list.length)return list;
-    }catch(e){}
-  }
-  return null;
+  const q=encodeURIComponent(term);
+  const targets=[
+    {u:"https://inv.nadeko.net/api/v1/search?q="+q+"&type=video",p:false},
+    {u:"https://invidious.nerdvpn.de/api/v1/search?q="+q+"&type=video",p:false},
+    {u:"https://pipedapi.kavin.rocks/search?q="+q+"&filter=videos",p:true},
+    {u:"https://api.allorigins.win/raw?url="+encodeURIComponent("https://inv.nadeko.net/api/v1/search?q="+q+"&type=video"),p:false}
+  ];
+  try{return await Promise.any(targets.map(t=>fetchNode(t.u,t.p)));}catch(e){return null;}
 }
 async function exec(raw){
   const q=raw.trim();if(!q)return;
@@ -60,9 +69,9 @@ async function exec(raw){
   let term=q;
   if(q.startsWith("movie "))term=q.slice(6)+" full movie hindi";
   else if(q.startsWith("anime "))term=q.slice(6)+" episode 1";
-  log("[*] Searching nodes for: "+term+" ...");
+  log("[*] Resolving stream for: "+term+" ...");
   const res=await search(term);
-  if(!res){log('<span class="err">[!] Search API busy. Direct ID se chalane ke liye likho: play &lt;11-char-video-id&gt;</span>');return;}
+  if(!res){playQuery(term);return;}
   playId(res[0].id,res[0].title);
   const g=document.createElement("div");g.className="grid";
   res.slice(0,6).forEach(v=>{

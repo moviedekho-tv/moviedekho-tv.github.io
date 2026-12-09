@@ -1,1 +1,80 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ROOT@Cy4tH_BOX</title><style>body{background:#0b0b0c;color:#e5e5e5;font-family:Consolas,monospace;margin:0;padding:18px;font-size:17px}.gold{color:#d4af37;font-weight:bold}.green{color:#4ade80}Ùπï……ÌçΩ±Ω»Ëçò‡‹ƒ‹≈Ùπ…Ω›Ìë•Õ¡±Ö‰Èô±ï‡ÌÖ±•ù∏µ•—ïµÃÈçïπ—ï»ÌùÖ¿Ë·¡‡ÌµÖ…ù•∏µ—Ω¿Ëƒ¡¡·ı•π¡’—ÌâÖç≠ù…Ω’πêÈ—…ÖπÕ¡Ö…ïπ–ÌâΩ…ëï»ÈπΩπîÌâΩ…ëï»µâΩ——Ω¥Ë≈¡‡ÅÕΩ±•êÄçê—ÖòÃ‹ÌçΩ±Ω»Ëå—Öëî‡¿ÌôΩπ–µôÖµ•±‰È•π°ï…•–ÌôΩπ–µÕ•ÈîËƒ›¡‡ÌΩ’—±•πîÈπΩπîÌô±ï‡ËƒÌ¡Öëë•πúË—¡·ıâ’——ΩπÌâÖç≠ù…Ω’πêËçê—ÖòÃ‹ÌçΩ±Ω»Ëå¡à¡à¡åÌâΩ…ëï»ÈπΩπîÌ¡Öëë•πúËŸ¡‡Äƒ—¡‡ÌôΩπ–µôÖµ•±‰È•π°ï…•–ÌôΩπ–µ›ï•ù°–ÈâΩ±êÌç’…ÕΩ»È¡Ω•π—ï»ÌâΩ…ëï»µ…Öë•’ÃËÕ¡·Ùπù…•ëÌë•Õ¡±Ö‰Èù…•êÌù…•êµ—ïµ¡±Ö—îµçΩ±’µπÃÈ…ï¡ïÖ–°Ö’—ºµô•±∞/minmax(240px,1fr));gap:10px;margin:12px 0}.card{border:1px solid #333;padding:8px;cursor:pointer;background:#141416}.card:hover{border-color:#d4af37}.card img{width:100%;aspect-ratio:16/9;object-fit:cover}.ctitle{font-size:14px;color:#fff;margin-top:6px}.cmeta{font-size:12px;color:#999;margin-top:3px}iframe{width:100%;height:74vh;border:1px solid #d4af37;background:#000;margin-top:12px}</style></head><body><div class="gold">ROOT@Cy4tH_BOX [UNIVERSAL STREAMER] <span class="green">Type: movie &lt;name&gt; OR anime &lt;name&gt; OR play &lt;yt-url/id&gt; OR clear</span></div><div id="out"></div><div class="row"><span class="gold">ROOT@De4tG_BOX:~#</span><input id="cmd" autofocus autocomplete="off" placeholder="movie raaz"><button id="run">RUN</button></div><script>const out=document.getElementById('out'),inp=document.getElementById('cmd');const nodes=['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://invidious.privacyredirect.com','https://yewtu.be','https://pipedapi.kavin.rocks','https://api.piped.yt'];function log(h){const d=document.createElement('dbv');d.innerHTML=h;out.appendChild(d);window.scrollTo(0,document.body.scrollHeight)}function playId(id,title){log('<span class="green">[+] Streaming: '+(ititle||id)+'</span><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>')}async function search(term){for(const u of nodes){try{const isPiped=u.includes('piped');const url=isPiped?u+'/search?q='+encodeURIComponent(term)+'&filter=videos':u+'/api/v1/search?q='+encodeURIComponent(term)+'&type=video';const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),4500);const r=await fetch(url,{signal:ctrl.signal});if(!r.ok)continue;const d=await r.json();const list=isPiped?(d.items||[]).filter(x=>x.url&&x.url.includes('v=')).map(x=>({id:x.url.split('æ=')[1].split('&')[0],title:x.title,author:x.uploaderName||'',thumb:x.thumbnail})):(Array.isArray(d)?d:[]).filter(x=>x.videoId).map(x=>({id:x.videoId,title:x.title,author:x.author||'',thumb:'https://i.ytimg.com/vi/',x.videoId+'/mqdefault.jpg'}));if(list.length)return list}catch(e){}}return null}async function exec(raw) {const q=raw.trim();if(!q)return;log('<span class="gold">ROOT@Cy4tH_BOX:~#</span> '+q);if(q==='clear'){out.innerHTML='';return}if(q.startsWith('play ')){const m=q.slice(5).trim().match(/(?:v=|youtu\.be\/|embed\/)?([a-zA-Z0-9_-]{11})/);if(m){playId(u[1],m[1]);return}}let term=q;if(q.startsWith('movie '))term=q.slice(6)+' full movie hindi';else if(q.startsWith('anime '))term=q.slice(6)+' episode 1';log('[*] Searching nodes for: '+term+' ...');const res=await search(term);if(!res9{log('<span class="err">[!] Search API busy. Direct ID se chalane ke liye likho: play &lt;11-char-video-id&gt;</span>');return}playId(res[0].id,res[0].title);const g=document.createElement('div');g.className='grid';res.slice(0,6).forEach(v=>{const c=document.createElement('div');c.className='card';c.innerHTML='<img src="'+v.thumb+'"><div class="ctitle">'+v.title+'&</div><div class="cmeta">'+v.author+'</div>';c.onclick=()=>playId(v.id,v.title);g.appendChild(c)});out.appendChild(g);window.scrollTo(0,document.body.scrollHeight)}inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=inp.value;inp.value='';exec(v)}});document.getElementById('rrun').onclick=()=>{const v=inp.value;inp.value='';exec(v)};</script></body></html>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOT@De4tH_BOX</title>
+<style>
+body{background:#0b0b0c;color:#e5e5e5;font-family:Consolas,monospace;margin:0;padding:18px;font-size:17px}
+.gold{color:#d4af37;font-weight:bold}
+.green{color:#4ade80}
+.err{color:#f87171}
+.row{display:flex;align-items:center;gap:8px;margin-top:10px}
+input{background:transparent;border:none;border-bottom:1px solid #d4af37;color:#4ade80;font-family:inherit;font-size:17px;outline:none;flex:1;padding:4px}
+button{background:#d4af37;color:#0b0b0c;border:none;padding:6px 14px;font-family:inherit;font-weight:bold;cursor:pointer;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:12px 0}
+.card{border:1px solid #333;padding:8px;cursor:pointer;background:#141416}
+.card:hover{border-color:#d4af37}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.ctitle{font-size:14px;color:#fff;margin-top:6px}
+.cmeta{font-size:12px;color:#999;margin-top:3px}
+iframe{width:100%;height:74vh;border:1px solid #d4af37;background:#000;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="gold">ROOT@De4tH_BOX [UNIVERSAL STREAMER] <span class="green">Type: movie <name> OR anime <name> OR play <yt-url/id> OR clear</span></div>
+<div id="out"></div>
+<div class="row"><span class="gold">ROOT@De4tH_BOX:~#</span><input id="cmd" autofocus autocomplete="off"><button id="run">RUN</button></div>
+<script>
+const out=document.getElementById("out"),inp=document.getElementById("cmd");
+const nodes=["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://invidious.privacyredirect.com","https://yewtu.be","https://pipedapi.kavin.rocks","https://api.piped.yt"];
+function log(h){const d=document.createElement("div");d.innerHTML=h;out.appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
+function playId(id,t){
+  log('<span class="green">[+] Streaming: '+(t||id)+'</span><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe>');
+}
+async function search(term){
+  for(const u of nodes){
+    try{
+      const p=u.includes("piped");
+      const url=p?u+"/search?q="+encodeURIComponent(term)+"&filter=videos":u+"/api/v1/search?q="+encodeURIComponent(term)+"&type=video";
+      const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),4500);
+      const r=await fetch(url,{signal:ctrl.signal});
+      if(!r.ok)continue;
+      const d=await r.json();
+      const list=p
+        ?(d.items||[]).filter(x=>x.url&&x.url.includes("v=")).map(x=>({id:x.url.split("v=")[1].split("&")[0],title:x.title,author:x.uploaderName||"",thumb:x.thumbnail}))
+        :(Array.isArray(d)?d:[]).filter(x=>x.videoId).map(x=>({id:x.videoId,title:x.title,author:x.author||"",thumb:"https://i.ytimg.com/vi/"+x.videoId+"/mqdefault.jpg"}));
+      if(list.length)return list;
+    }catch(e){}
+  }
+  return null;
+}
+async function exec(raw){
+  const q=raw.trim();if(!q)return;
+  log('<span class="gold">ROOT@De4tH_BOX:~#</span> '+q);
+  if(q==="clear"){out.innerHTML="";return;}
+  if(q.startsWith("play ")){
+    const m=q.slice(5).trim().match(/(?:v=|youtu\.be\/|embed\/)?([a-zA-Z0-9_-]{11})/);
+    if(m){playId(m[1],m[1]);return;}
+  }
+  let term=q;
+  if(q.startsWith("movie "))term=q.slice(6)+" full movie hindi";
+  else if(q.startsWith("anime "))term=q.slice(6)+" episode 1";
+  log("[*] Searching nodes for: "+term+" ...");
+  const res=await search(term);
+  if(!res){log('<span class="err">[!] Search API busy. Direct ID se chalane ke liye likho: play <11-char-video-id></span>');return;}
+  playId(res[0].id,res[0].title);
+  const g=document.createElement("div");g.className="grid";
+  res.slice(0,6).forEach(v=>{
+    const c=document.createElement("div");c.className="card";
+    c.innerHTML='<img src="'+v.thumb+'"><div class="ctitle">'+v.title+'</div><div class="cmeta">'+v.author+'</div>';
+    c.onclick=()=>playId(v.id,v.title);
+    g.appendChild(c);
+  });
+  out.appendChild(g);window.scrollTo(0,document.body.scrollHeight);
+}
+inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=inp.value;inp.value="";exec(v);}});
+document.getElementById("run").onclick=()=>{const v=inp.value;inp.value="";exec(v);};
+</script>
+</body>
+</html>
